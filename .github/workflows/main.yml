@@ -48,8 +48,10 @@ jobs:
 
       - run: wasm-pack test --headless --firefox --features tokio-test-util,serde --test web
       - run: wasm-pack test --headless --firefox --features tokio-test-util,serde --test arc_leak
+      - run: wasm-pack test --headless --firefox --features tokio-test-util,serde --test cancelled_timeout_leak
       - run: wasm-pack test --headless --chrome --features tokio-test-util,serde --test web
       - run: wasm-pack test --headless --chrome --features tokio-test-util,serde --test arc_leak
+      - run: wasm-pack test --headless --chrome --features tokio-test-util,serde --test cancelled_timeout_leak
   inttestnode:
     name: Integration Test Node
     runs-on: ubuntu-latest
@@ -60,6 +62,7 @@ jobs:
         run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
       - run: wasm-pack test --node --features tokio-test-util,serde --test web
       - run: wasm-pack test --node --features tokio-test-util,serde --test arc_leak
+      - run: wasm-pack test --node --features tokio-test-util,serde --test cancelled_timeout_leak
   fmt:
     name: Rustfmt
     runs-on: ubuntu-latest

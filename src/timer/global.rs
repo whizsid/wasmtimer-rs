@@ -13,10 +13,12 @@ use crate::js::{clear_timeout, set_timeout};
 use crate::std::Instant;
 use crate::timer::{Timer, TimerHandle};
 
+type ArmedTimeout = (JsValue, Closure<dyn FnMut()>);
+
 // Handle returned by the outstanding `setTimeout`, if there is one.
 // `JsValue` is not `Send`, so it cannot live next to the timer.
 thread_local! {
-    static ARMED_TIMEOUT: RefCell<Option<JsValue>> = const { RefCell::new(None) };
+    static ARMED_TIMEOUT: RefCell<Option<ArmedTimeout>> = const { RefCell::new(None) };
     // The callback below is on the stack. A wake from there only sets `WOKEN`;
     // arming another timeout here would be cleared by the callback's own reschedule.
     static IN_CALLBACK: Cell<bool> = const { Cell::new(false) };
@@ -51,7 +53,7 @@ pub(crate) fn run() -> TimerHandle {
 }
 
 fn disarm() {
-    if let Some(handle) = ARMED_TIMEOUT.with(|slot| slot.borrow_mut().take()) {
+    if let Some((handle, _callback)) = ARMED_TIMEOUT.with(|slot| slot.borrow_mut().take()) {
         clear_timeout(&handle);
     }
 }
@@ -131,12 +133,13 @@ fn schedule_callback(timer: Arc<Mutex<Timer>>, when: Duration) {
         return;
     }
 
+    let callback = Closure::once(cb);
     let handle = set_timeout(
-        Closure::once_into_js(cb).unchecked_ref(),
+        callback.as_ref().unchecked_ref(),
         i32::try_from(when.as_millis()).unwrap_or(0),
     )
     .unwrap();
-    ARMED_TIMEOUT.with(|slot| *slot.borrow_mut() = Some(handle));
+    ARMED_TIMEOUT.with(|slot| *slot.borrow_mut() = Some((handle, callback)));
 }
 
 struct Waker {

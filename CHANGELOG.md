@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 0.4.6
+
+- Fix timer Arc leak on cancelled timeouts [#37](https://github.com/whizsid/wasmtimer-rs/pull/37)
+
 ## 0.4.5
 
 - Fixing arc leak issue [#35](https://github.com/whizsid/wasmtimer-rs/pull/35)
